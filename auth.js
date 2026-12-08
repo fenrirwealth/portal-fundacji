@@ -1,3 +1,4 @@
+import { staleLogowanie, SESJA_STALA_DO } from "./lib/konta-fundacji.mjs";
 import NextAuth from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -69,13 +70,23 @@ const adapter = {
     return bazowy.getUserByEmail(normalizujEmail(email));
   },
   async createSession(dane) {
+    const konto = await db.user.findUnique({ where: { id: dane.userId }, select: { email: true } });
+    const stala = staleLogowanie(konto?.email);
     const zapamietana = (await cookies()).get(COOKIE_ZAPAMIETAJ)?.value === "1";
     return db.session.create({ data: {
       ...dane,
-      expires: new Date(Date.now() + dlugoscSesji(zapamietana) * 1000),
+      expires: stala ? SESJA_STALA_DO : new Date(Date.now() + dlugoscSesji(zapamietana) * 1000),
       zapamietana,
       zgodaZapamietania: zapamietana ? new Date() : null,
     } });
+  },
+  async getSessionAndUser(sessionToken) {
+    const wynik = await bazowy.getSessionAndUser(sessionToken);
+    // Odnawiamy także istniejące sesje tych kont, zanim Auth.js sprawdzi termin.
+    if (wynik && staleLogowanie(wynik.user.email) && wynik.session.expires < SESJA_STALA_DO) {
+      wynik.session = await db.session.update({ where: { sessionToken }, data: { expires: SESJA_STALA_DO } });
+    }
+    return wynik;
   },
   async deleteSession(sessionToken) {
     // Stare ciasteczko może wskazywać sesję usuniętą wcześniej.
@@ -140,11 +151,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => ({
       return true;
     },
     async session({ session, user }) {
-      const daneSesji = /** @type {any} */ (session.user);
       const daneUzytkownika = /** @type {any} */ (user);
-      daneSesji.id = daneUzytkownika.id;
-      daneSesji.rola = daneUzytkownika.rola;
-      return session;
+      // Endpoint odnowienia udostępnia tylko dane potrzebne interfejsowi.
+      return { ...session, user: {
+        id: daneUzytkownika.id, email: user.email, name: user.name,
+        image: user.image, rola: daneUzytkownika.rola,
+      } };
     },
   },
 }));

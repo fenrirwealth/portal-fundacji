@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { db } from '../../lib/db';
 import { wymagajRedakcji, ROLE_REDAKCJI } from '../../lib/admin';
 import { zakodujHaslo, sprawdzHaslo } from '../../lib/haslo.mjs';
+import { staleLogowanie, SESJA_STALA_COOKIE, SESJA_STALA_DO, cookieSesji } from '../../lib/konta-fundacji.mjs';
 import { normalizujEmail } from '../../auth';
 
 export async function ustawHaslo(formData) {
@@ -16,9 +17,9 @@ export async function ustawHaslo(formData) {
   const passwordHash = await zakodujHaslo(haslo);
   await db.$transaction([
     db.user.update({ where: { id: konto.id }, data: { passwordHash, passwordFailures: 0, passwordWindow: null } }),
-    db.session.deleteMany({ where: { userId: konto.id } }),
+    ...(staleLogowanie(konto.email) ? [] : [db.session.deleteMany({ where: { userId: konto.id } })]),
   ]);
-  redirect('/zaloguj?ustawione=1');
+  redirect(staleLogowanie(konto.email) ? '/admin/haslo?zapisane=1' : '/zaloguj?ustawione=1');
 }
 
 export async function zalogujHaslem(formData) {
@@ -34,12 +35,12 @@ export async function zalogujHaslem(formData) {
   const proba = await db.user.update({ where: { id: user.id }, data: { passwordFailures: { increment: 1 } }, select: { passwordFailures: true, passwordHash: true } });
   if (proba.passwordFailures > 5 || !await sprawdzHaslo(haslo, proba.passwordHash)) redirect(blad);
   const sessionToken = randomBytes(32).toString('hex');
-  const expires = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const stala = staleLogowanie(user.email);
+  const expires = stala ? SESJA_STALA_DO : new Date(Date.now() + 8 * 60 * 60 * 1000);
   await db.$transaction([
     db.user.update({ where: { id: user.id }, data: { passwordFailures: 0, passwordWindow: null } }),
     db.session.create({ data: { userId: user.id, sessionToken, expires } }),
   ]);
-  const secure = process.env.NODE_ENV === 'production';
-  (await cookies()).set(secure ? '__Secure-authjs.session-token' : 'authjs.session-token', sessionToken, { httpOnly: true, secure, sameSite: 'lax', path: '/', expires });
+  (await cookies()).set(cookieSesji(sessionToken, stala ? new Date(Date.now() + SESJA_STALA_COOKIE * 1000) : expires));
   redirect('/admin');
 }
