@@ -111,7 +111,7 @@ export default async function Admin({ searchParams }) {
 
   return (
     <div className="wrap sekcja">
-      <OdswiezStatusy /><Link className="btn btn-tekstowy" href="/admin/haslo">{zarzadzaHaslami(konto) ? "Zarządzaj hasłami kont" : "Ustaw hasło do panelu"}</Link>
+      <OdswiezStatusy /><Link className="btn btn-tekstowy" href="/admin/haslo">{zarzadzaHaslami(konto) ? "Zarządzaj hasłami kont" : "Zmień hasło"}</Link>
       <div className="naglowek-rzad">
         <div>
           <h1 className="tytul">Panel zarządzania listami</h1>

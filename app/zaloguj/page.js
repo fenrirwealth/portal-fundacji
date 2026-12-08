@@ -36,6 +36,7 @@ export default async function Zaloguj({ searchParams }) {
             <Pole id="admin-haslo" name="haslo" typ="password" etykieta="Hasło" wymagane autoComplete="current-password" maxLength={128} />
             <button className="btn btn-pelny" type="submit">Zaloguj do panelu</button>
           </form>
+          <p className="drobny cichy">Po zalogowaniu możesz zmienić hasło przyciskiem „Zmień hasło” w górnym menu.</p>
           <p className="drobny cichy">Pierwsze logowanie lub odzyskanie dostępu: użyj formularza e-mail poniżej. Po wejściu do panelu wybierz „Ustaw hasło”.</p>
         </section>
         <section className="logowanie-admin" aria-labelledby="logowanie-linkiem-heading">

@@ -69,6 +69,7 @@ export default function Naglowek({ email, administrator = false }) {
           {email ? (
             <>
               {administrator ? <Link className="menu-panel-admin" href="/admin#zarzadzanie-listami" onClick={() => setMenuOtwarte(false)}>Panel zarządzania</Link> : <Link href="/moje-rezerwacje" onClick={() => setMenuOtwarte(false)}>Moje listy</Link>}
+              {administrator && <Link className="menu-zmien-haslo" href="/admin/haslo" onClick={() => setMenuOtwarte(false)}>Zmień hasło</Link>}
               <span className="konto" title={email}>{email}</span>
               <form action={wyloguj}>
                 <button type="submit" className="btn btn-tekstowy">Wyloguj</button>
