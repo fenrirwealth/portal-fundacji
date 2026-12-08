@@ -24,14 +24,11 @@ export default async function Zaloguj({ searchParams }) {
         <div className="logowanie-ikona" aria-hidden="true"><Heart /></div>
         <p className="logowanie-nadtytul">Twoja pomoc zaczyna się tutaj</p>
         <h1>{wybranyList ? "Jeszcze krok do spełnienia marzenia" : "Dołącz lub zaloguj się"}</h1>
-        <p className="cichy logowanie-wstep">Wystarczy Twój e-mail. Wyślemy link, który otworzy Twoje konto — bez hasła i długiej rejestracji.</p>
+        <p className="cichy logowanie-wstep">Masz hasło do panelu Fundacji? Zaloguj się poniżej. Możesz też skorzystać z jednorazowego linku wysłanego na e-mail.</p>
         {wybranyList && <p className="logowanie-kontekst"><Mail aria-hidden="true" /> Po zalogowaniu wrócisz do wybranego listu. Rezerwację potwierdzisz na jego stronie.</p>}
-        <FormularzEmail wroc={wroc} />
-        <p className="drobny cichy logowanie-wyjasnienie">Jesteś tu pierwszy raz? Konto utworzymy po kliknięciu linku. Masz już konto? Ten sam formularz Cię zaloguje.</p>
-        <p className="drobny cichy">Adres e-mail służy do logowania i kontaktu w sprawie Twoich listów. <Link href="/regulamin">Zasady udziału i prywatności</Link>.</p>
-        <Link className="btn btn-tekstowy logowanie-powrot" href={wybranyList ? wroc : "/listy"}>← {wybranyList ? "Wróć do wybranego listu" : "Najpierw obejrzyj listy dzieci"}</Link>
-        <details className="logowanie-admin" open={Boolean(p.blad || p.ustawione || wroc.startsWith("/admin"))}>
-          <summary>Panel Fundacji — logowanie administratora</summary>
+        <section className="logowanie-admin" aria-labelledby="logowanie-haslem-heading">
+          <h2 id="logowanie-haslem-heading">Logowanie hasłem</h2>
+          <p className="drobny cichy">Dla kont z dostępem do panelu Fundacji.</p>
           {p.ustawione && <p role="status">Hasło zapisane. Zaloguj się nowym hasłem.</p>}
           {p.blad && <p role="alert" className="blad">{p.blad}</p>}
           <form action={zalogujHaslem}>
@@ -39,8 +36,15 @@ export default async function Zaloguj({ searchParams }) {
             <Pole id="admin-haslo" name="haslo" typ="password" etykieta="Hasło" wymagane autoComplete="current-password" maxLength={128} />
             <button className="btn btn-pelny" type="submit">Zaloguj do panelu</button>
           </form>
-          <p className="drobny cichy">Pierwsze logowanie lub odzyskanie dostępu: użyj formularza e-mail powyżej. Po wejściu do panelu wybierz „Ustaw hasło”.</p>
-        </details>
+          <p className="drobny cichy">Pierwsze logowanie lub odzyskanie dostępu: użyj formularza e-mail poniżej. Po wejściu do panelu wybierz „Ustaw hasło”.</p>
+        </section>
+        <section className="logowanie-admin" aria-labelledby="logowanie-linkiem-heading">
+          <h2 id="logowanie-linkiem-heading">Logowanie linkiem z poczty</h2>
+          <FormularzEmail wroc={wroc} />
+          <p className="drobny cichy logowanie-wyjasnienie">Jesteś tu pierwszy raz? Konto utworzymy po kliknięciu linku. Masz już konto? Ten sam formularz Cię zaloguje.</p>
+          <p className="drobny cichy">Adres e-mail służy do logowania i kontaktu w sprawie Twoich listów. <Link href="/regulamin">Zasady udziału i prywatności</Link>.</p>
+        </section>
+        <Link className="btn btn-tekstowy logowanie-powrot" href={wybranyList ? wroc : "/listy"}>← {wybranyList ? "Wróć do wybranego listu" : "Najpierw obejrzyj listy dzieci"}</Link>
       </div>
     </div>
   );
