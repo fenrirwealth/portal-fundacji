@@ -9,6 +9,8 @@ import { ToastProvider } from "./ui/Toast";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Mail, Phone } from "lucide-react";
 import PlynnyScroll from "./ui/PlynnyScroll";
+import StalaSesja from "./ui/StalaSesja";
+import { staleLogowanie } from "../lib/konta-fundacji.mjs";
 import Naglowek from "./ui/Naglowek";
 
 export const metadata = {
@@ -70,6 +72,7 @@ export default async function Layout({ children }) {
             __html: JSON.stringify(daneFundacji).replace(/</g, "\\u003c"),
           }}
         />
+        {staleLogowanie(sesja?.user?.email) && <StalaSesja />}
         <PlynnyScroll />
         <ToastProvider>
           <a className="skip" href="#tresc">Przejdź do treści</a>

@@ -2,6 +2,7 @@ import OdswiezStatusy from "../ui/OdswiezStatusy";
 import { imieZWiekem } from "../../lib/wiek.mjs";
 import Link from "next/link";
 import { db } from "../../lib/db";
+import { zarzadzaHaslami } from "../../lib/konta-fundacji.mjs";
 import { wymagajRedakcji } from "../../lib/admin";
 import { moderujSkan, odnowLinkPlacowki, rozpatrzZgloszenie, utworzEdycje, potwierdzKontaktTelefoniczny } from "./actions";
 import { zwolnijWygasle } from "../api/rezerwacja/route";
@@ -110,7 +111,7 @@ export default async function Admin({ searchParams }) {
 
   return (
     <div className="wrap sekcja">
-      <OdswiezStatusy /><Link className="btn btn-tekstowy" href="/admin/haslo">Ustaw hasło do panelu</Link>
+      <OdswiezStatusy /><Link className="btn btn-tekstowy" href="/admin/haslo">{zarzadzaHaslami(konto) ? "Zarządzaj hasłami kont" : "Ustaw hasło do panelu"}</Link>
       <div className="naglowek-rzad">
         <div>
           <h1 className="tytul">Panel zarządzania listami</h1>
